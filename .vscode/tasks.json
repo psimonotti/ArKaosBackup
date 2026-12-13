@@ -1,0 +1,28 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Build ArKaosBackup.exe",
+            "type": "process",
+            "command": "powershell.exe",
+            "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}\\build.ps1"],
+            "group": { "kind": "build", "isDefault": true },
+            "problemMatcher": "$msCompile"
+        },
+        {
+            "label": "Run ArKaosBackup",
+            "type": "process",
+            "command": "${workspaceFolder}\\dist\\ArKaosBackup.exe",
+            "dependsOn": "Build ArKaosBackup.exe",
+            "problemMatcher": []
+        },
+        {
+            "label": "Run in sandbox (test restore, does not touch real data)",
+            "type": "process",
+            "command": "${workspaceFolder}\\dist\\ArKaosBackup.exe",
+            "args": ["/sandbox", "${workspaceFolder}\\test\\sandbox", "/user", "test"],
+            "dependsOn": "Build ArKaosBackup.exe",
+            "problemMatcher": []
+        }
+    ]
+}

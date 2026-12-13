@@ -1,0 +1,27 @@
+<!--
+  Optional: only for VS Code (C# extension) IntelliSense, or to build with "dotnet build" when the
+  .NET SDK is installed. The normal build does NOT use it: build.ps1 does, with the compiler that
+  ships with Windows and no installation.
+  LangVersion 5: the code stays compatible with that compiler.
+-->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <LangVersion>5</LangVersion>
+    <AssemblyName>ArKaosBackup</AssemblyName>
+    <RootNamespace>ArKaosBackup</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="src\**\*.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="System.IO.Compression.FileSystem" />
+    <Reference Include="System.Xml.Linq" />
+  </ItemGroup>
+</Project>

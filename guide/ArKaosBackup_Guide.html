@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ArKaosBackup – User guide</title>
+<!--
+  Source of the guide. build.ps1 inlines the images (PNG files in ../docs) and embeds the result in
+  ArKaosBackup.exe; the program writes it into the backup zip as "ArKaosBackup Guide.html" when the
+  program is included. Edit this file, then rebuild.
+-->
+<style>
+  :root { --ink: #1d2430; --muted: #5b6575; --line: #d9dee6; --accent: #1f5fa8; --warn: #9a3412; --warnbg: #fff4ec; --tipbg: #eef5fd; --okbg: #eef8f0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.55 "Segoe UI", system-ui, sans-serif; color: var(--ink); background: #f5f6f8; }
+  main { max-width: 900px; margin: 0 auto; padding: 32px 40px 64px; background: #fff; min-height: 100vh; }
+  h1 { font-size: 28px; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 24px; }
+  h2 { font-size: 21px; margin: 40px 0 10px; padding-top: 12px; border-top: 1px solid var(--line); }
+  h3 { font-size: 17px; margin: 26px 0 8px; }
+  p, li { max-width: 78ch; }
+  li { margin: 3px 0; }
+  code, kbd { font: 13px Consolas, monospace; background: #f0f2f5; padding: 1px 5px; border-radius: 3px; }
+  pre { font: 13px/1.45 Consolas, monospace; background: #f0f2f5; padding: 10px 14px; border-radius: 4px; overflow-x: auto; }
+  table { border-collapse: collapse; margin: 10px 0 16px; width: 100%; }
+  th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+  th { background: #f0f2f5; }
+  img { max-width: 100%; border: 1px solid var(--line); border-radius: 4px; margin: 8px 0 4px; }
+  .cap { color: var(--muted); font-size: 13px; margin: 0 0 16px; }
+  .box { border-left: 4px solid var(--accent); background: var(--tipbg); padding: 10px 14px; margin: 14px 0; border-radius: 0 4px 4px 0; }
+  .box.warn { border-color: var(--warn); background: var(--warnbg); }
+  .box.ok { border-color: #2f7d3a; background: var(--okbg); }
+  .box p { margin: 4px 0; }
+  nav ol { columns: 2; column-gap: 32px; padding-left: 20px; }
+  .step { font-weight: 600; }
+  @media print { body { background: #fff; } main { padding: 0; } h2 { break-before: auto; } img { max-width: 80%; } }
+</style>
+</head>
+<body>
+<main>
+
+<h1>ArKaosBackup – User guide</h1>
+<p class="sub">Backing up, moving and launching ArKaos MediaMaster / VideoMapper shows – version 1.4</p>
+
+<nav>
+<ol>
+  <li><a href="#what">What ArKaosBackup does</a></li>
+  <li><a href="#before">Before you start</a></li>
+  <li><a href="#backup">Making a backup</a></li>
+  <li><a href="#choose">Moving a show: launch or restore?</a></li>
+  <li><a href="#launch">Launching a show from the extracted zip</a></li>
+  <li><a href="#restore">Restoring a show into MediaMaster</a></li>
+  <li><a href="#outputs">The video outputs dialog</a></li>
+  <li><a href="#trouble">Problems and solutions</a></li>
+  <li><a href="#manual">Manual migration without ArKaosBackup</a></li>
+  <li><a href="#cli">Command line</a></li>
+</ol>
+</nav>
+
+<!-- ===================================================================== -->
+<h2 id="what">1. What ArKaosBackup does</h2>
+
+<p>ArKaosBackup saves everything an ArKaos MediaMaster show needs into <b>one zip file</b>, and brings it back on the same PC or on another one. It is a single program, <code>ArKaosBackup.exe</code>: nothing to install, it runs on any Windows 10 or 11.</p>
+
+<p>The window has three tabs:</p>
+<table>
+  <tr><th>Tab</th><th>What it is for</th></tr>
+  <tr><td><b>Backup</b></td><td>Saves the show of this PC into a zip.</td></tr>
+  <tr><td><b>Restore</b></td><td>Installs a show from a zip into the MediaMaster of this PC, replacing the current one (after making a safety copy).</td></tr>
+  <tr><td><b>Launch show</b></td><td>Runs MediaMaster directly on a show folder extracted from a zip, without installing or copying it.</td></tr>
+</table>
+
+<p>A backup contains:</p>
+<ul>
+  <li>the MediaMaster <b>library</b>: channel patch (the layer &rarr; output assignments), cue lists, presets, VideoMapper surfaces and outputs, cached thumbnails;</li>
+  <li><code>Documents\ArKaos</code>: other libraries, VideoMapper projects, templates;</li>
+  <li>the MediaMaster <b>preferences</b> and settings (<code>AppData\Roaming\ArKaos*</code>, <code>AppData\Local\ArKaos*</code>);</li>
+  <li>the ArKaos settings in the <b>registry</b> (<code>HKEY_CURRENT_USER\Software\ArKaos</code>);</li>
+  <li>files elsewhere on disk that the show refers to by full path;</li>
+  <li>optionally the <b>media files</b> (video, audio, images) and the program itself.</li>
+</ul>
+<p>Left out by default: the data of <b>older MediaMaster versions</b> (for example the MediaMaster 4 library and settings), which the show does not use.</p>
+
+<!-- ===================================================================== -->
+<h2 id="before">2. Before you start</h2>
+<ul>
+  <li><b>Close MediaMaster and VideoMapper.</b> MediaMaster writes its files and preferences while it closes: a backup taken with it open may be inconsistent, and a restore or launch is refused while it runs.</li>
+  <li><b>Use the same MediaMaster version</b> on both PCs. The program warns you when the versions differ: different versions may read shows, presets and effects differently, or convert the show.</li>
+  <li><b>Licence.</b> The licence is on the USB dongle (or in an activation file), not in the backup. On the other PC, plug in the dongle and make sure its driver (Sentinel / HASP) is installed, otherwise MediaMaster starts in demo mode.</li>
+  <li><b>Disk space.</b> A backup with media files is as big as the media (several GB). Extracting it needs the same space again.</li>
+</ul>
+
+<!-- ===================================================================== -->
+<h2 id="backup">3. Making a backup</h2>
+
+<img src="../docs/gui_backup.png" alt="Backup tab">
+<p class="cap">The Backup tab.</p>
+
+<ol>
+  <li>Run <code>ArKaosBackup.exe</code> and open the <b>Backup</b> tab.</li>
+  <li>Check the <b>MediaMaster library</b>. The program proposes the one MediaMaster opens on this PC (green note); choose another one only if you know you need it.</li>
+  <li>Leave the <b>Include</b> items as they are. The last one, <b>Data of older MediaMaster versions</b>, is off by default: it is for example the library and the settings of a MediaMaster 4 used before MediaMaster 6. The show does not use them and they can be several GB; tick it only if you want to archive them too. The log lists what was left out.</li>
+  <li>Choose the options:
+    <table>
+      <tr><th>Option</th><th>When to use it</th></tr>
+      <tr><td><b>Include media files too</b></td><td>To move the whole show in one file (several GB). Without it you get a small backup (tens of MB) with the show data only; the media files must then be copied separately (the program helps, see <a href="#trouble">section 8</a>).</td></tr>
+      <tr><td><b>Put this program inside the zip</b></td><td>On by default. The zip then also contains <code>ArKaosBackup.exe</code> and this guide, so on the other PC you only need the zip.</td></tr>
+      <tr><td><b>Verify the backup</b></td><td>On by default: re-reads every file of the zip after writing it.</td></tr>
+    </table>
+  </li>
+  <li>Choose where to save the file and press <b>Create backup</b>. The log at the bottom shows what was saved; a copy of it is inside the zip (<code>backup_log.txt</code>).</li>
+</ol>
+
+<div class="box"><p><b>Tip.</b> Keep dated backups: the file name contains the PC name, the date and the time. Make one before every important change to the show, and before installing a new MediaMaster version.</p></div>
+
+<!-- ===================================================================== -->
+<h2 id="choose">4. Moving a show: launch or restore?</h2>
+
+<table>
+  <tr><th></th><th>Launch show</th><th>Restore</th></tr>
+  <tr><td>What happens</td><td>MediaMaster runs on the folder where you extracted the zip. Nothing is copied.</td><td>The show is installed into the MediaMaster library of this PC.</td></tr>
+  <tr><td>The show of this PC</td><td>Untouched. MediaMaster goes back to it when you close the show (option on by default).</td><td>Replaced (a safety copy is made first).</td></tr>
+  <tr><td>Good for</td><td>Touring, a guest show, a quick test, a spare PC: several shows in different folders.</td><td>A PC that will always run this show; a new PC replacing the old one.</td></tr>
+  <tr><td>What you need</td><td>The zip extracted into a folder you can write to.</td><td>The zip.</td></tr>
+</table>
+
+<!-- ===================================================================== -->
+<h2 id="launch">5. Launching a show from the extracted zip</h2>
+
+<img src="../docs/gui_launch.png" alt="Launch show tab">
+<p class="cap">The Launch show tab, opened on an extracted backup.</p>
+
+<ol>
+  <li>Copy the zip to the PC and <b>extract all of it</b> into a folder, for example <code>D:\Shows\MyShow</code> (right click &rarr; <i>Extract All…</i>). Do not run the program from inside the zip.</li>
+  <li>Close MediaMaster if it is open.</li>
+  <li>Run <code>ArKaosBackup.exe</code> from the extracted folder. It opens the <b>Launch show</b> tab on that folder by itself.</li>
+  <li>Read the summary:
+    <ul>
+      <li><b>MediaMaster</b>: the version the show was last opened with, and the versions installed here. The matching one is selected; a red warning means it is missing.</li>
+      <li><b>Media files</b>: “all present” for a backup with media. For a data-only backup, use <b>Copy missing media…</b> first.</li>
+    </ul>
+  </li>
+  <li>Press <b>Launch MediaMaster</b>. The <a href="#outputs">video outputs dialog</a> appears: choose which screen or projector each VideoMapper output goes to, then <b>Apply and continue</b>.</li>
+  <li>MediaMaster starts on the show. Keep the ArKaosBackup window open: when MediaMaster closes, it switches MediaMaster back to the library it used before.</li>
+</ol>
+
+<div class="box"><p><b>What changes on the PC.</b> Only the MediaMaster preferences of the current Windows user, so that MediaMaster opens the extracted folder. A copy of them is kept in the show folder (<code>_launcher\PreLaunch_…</code>). Everything else of the show stays inside its folder, and MediaMaster saves its changes there.</p></div>
+
+<ul>
+  <li><b>Switch back now</b>: use it if you closed the ArKaosBackup window while MediaMaster was running; MediaMaster will then open the previous library again.</li>
+  <li>If you move the show folder, just launch it again from the new place: the program adapts it.</li>
+  <li>The folder must be writable: not a read-only USB stick or a protected folder.</li>
+</ul>
+
+<!-- ===================================================================== -->
+<h2 id="restore">6. Restoring a show into MediaMaster</h2>
+
+<img src="../docs/gui_restore.png" alt="Restore tab">
+<p class="cap">The Restore tab with a backup loaded.</p>
+
+<ol>
+  <li>Close MediaMaster and VideoMapper.</li>
+  <li>Run <code>ArKaosBackup.exe</code>, open the <b>Restore</b> tab and choose the zip with <b>Browse…</b> (or drag the zip onto the program).</li>
+  <li>Check the summary. A version warning, if any, is at the top.</li>
+  <li>Choose where the library goes. The default is the library MediaMaster uses now.</li>
+  <li>Press <b>Restore</b>. The program:
+    <ol>
+      <li>asks for confirmation if the MediaMaster version is different;</li>
+      <li>opens the <a href="#outputs">video outputs dialog</a>;</li>
+      <li>checks the backup;</li>
+      <li>saves a <b>safety copy</b> of the current show (<code>PreRestore_….zip</code>) in the folder you choose;</li>
+      <li>writes the show and adapts the paths to this PC and this Windows user;</li>
+      <li>points MediaMaster to the restored library.</li>
+    </ol>
+  </li>
+  <li>For a data-only backup, press <b>Copy missing media…</b> and choose the folder or disk with the media files (for example the old library).</li>
+  <li>Start MediaMaster and <a href="#check">check the show</a>.</li>
+</ol>
+
+<div class="box warn"><p><b>Licence data.</b> <i>Also restore the activation/licence data</i> is ticked automatically only on the same PC. Leave it off on a different PC.</p></div>
+
+<!-- ===================================================================== -->
+<h2 id="outputs">7. The video outputs dialog</h2>
+
+<img src="../docs/gui_outputs_launch.png" alt="Video outputs dialog">
+<p class="cap">The video outputs dialog before a launch.</p>
+
+<p>VideoMapper ties every output to the <b>physical screen</b> it was set up on, through the Windows identifier of that monitor. On another PC, or after changing cables or graphics card, those identifiers no longer match and VideoMapper shows the outputs as disconnected. This is the most common reason why a moved show “has no outputs”.</p>
+
+<ul>
+  <li>At the top you see the screens of this PC. <b>Identify displays</b> shows a big number on each of them.</li>
+  <li>Below, one row per output of the show, with the VideoMapper surfaces it feeds. For each one choose:
+    <ul>
+      <li><b>a screen of this PC</b>;</li>
+      <li><b>(no output)</b>: surfaces, geometry and masks stay intact, the output stays disconnected until you assign it in VideoMapper. Useful when the projectors are not connected yet.</li>
+      <li><b>(keep unchanged)</b>: right on the same PC with the same cabling.</li>
+    </ul>
+  </li>
+  <li>The program proposes the same screen if it still exists, or a screen with the same name. It refuses two outputs on the same screen.</li>
+</ul>
+
+<div class="box"><p><b>Careful with a single monitor.</b> An output assigned to the screen you are working on fills it with the show in full screen. On a PC with only one screen, choose <b>(no output)</b> for a test.</p></div>
+
+<!-- ===================================================================== -->
+<h2 id="trouble">8. Problems and solutions</h2>
+
+<h3 id="check">Checking a show after moving it</h3>
+<ol>
+  <li>MediaMaster opens the right library: its log, <code>%APPDATA%\ArKaos MediaMaster 6\log.txt</code>, has a line <code>Media Library path: …</code>.</li>
+  <li>In the patch, every layer shows its preview and the right <b>Output</b> (for example <i>Group Front</i>, <i>Group Back</i>).</li>
+  <li>In VideoMapper, every output is on the right screen or projector.</li>
+  <li>Cues and timecode run as expected.</li>
+</ol>
+
+<table>
+  <tr><th>Problem</th><th>Cause and solution</th></tr>
+  <tr><td>Channels without preview (black thumbnails), <code>Failed to get thumbnail</code> in the log</td><td>The cached thumbnails (<code>cache</code> folder of the library) are missing. MediaMaster does <b>not</b> rebuild them. Backups from version 1.2 on always contain them; for older backups copy the <code>cache</code> folder of the original library by hand.</td></tr>
+  <tr><td>Channels empty, media missing</td><td>Data-only backup: use <b>Copy missing media…</b> and choose the folder or disk with the media files. The program matches them by path, or by name and size.</td></tr>
+  <tr><td>Outputs disconnected, nothing on the projectors</td><td>The outputs are tied to the screens of the old PC. Assign them in the video outputs dialog, or in VideoMapper.</td></tr>
+  <tr><td>Layers lost their outputs (all on <i>All Outputs</i> or none)</td><td>MediaMaster was started on the show without its VideoMapper outputs (for example with default preferences) and rewrote the patch. Close MediaMaster without saving and restore or launch the backup again. Never start MediaMaster on a show of which you have no backup.</td></tr>
+  <tr><td>“(demo)” in the title, licence error</td><td>Dongle missing or driver not installed. Not related to the backup.</td></tr>
+  <tr><td>“Close these ArKaos programs first”</td><td>MediaMaster, VideoMapper or another ArKaos program is still running (also check the tray and Task Manager).</td></tr>
+  <tr><td>Version warning</td><td>Install the MediaMaster version the show was made with (it is in the warning) or accept the risk.</td></tr>
+  <tr><td>MediaMaster still opens the show after a launch</td><td>The ArKaosBackup window was closed before MediaMaster. Run the program from the show folder and press <b>Switch back now</b>.</td></tr>
+  <tr><td>“Access denied” / folder not writable</td><td>Extract the show into a folder of your own (for example <code>D:\Shows</code> or your Documents), not into <code>Program Files</code> or a read-only drive.</td></tr>
+</table>
+
+<!-- ===================================================================== -->
+<h2 id="manual">9. Manual migration without ArKaosBackup</h2>
+
+<p>This is how to move a show by hand, for example when the program is not available. It is what ArKaosBackup does for you; done by hand it needs care, because MediaMaster keeps some settings outside the library and ties the video outputs to the physical screens.</p>
+
+<div class="box warn">
+<p><b>The golden rule.</b> On the new PC, <b>do not start MediaMaster before the preferences and the library are in place</b>. If MediaMaster starts with its default preferences and then opens the show, it can rewrite the channel patch without the VideoMapper outputs: the layers lose their output assignments. Always keep an untouched copy of the original files until the show has been checked.</p>
+</div>
+
+<h3>9.1 Where the show lives</h3>
+<table>
+  <tr><th>What</th><th>Where (default)</th><th>Contents</th></tr>
+  <tr><td><b>Library</b></td><td><code>Documents\ArKaos\MediaMaster\Library v6</code><br>(or the folder chosen in MediaMaster)</td><td><code>SimpleModeShow\PatchFile_*.mmtc</code> (channel patch and layer outputs), <code>Settings.mmtm</code>, cue lists, presets, <code>LibraryState.mlsn</code>, <code>dmx_patch</code>, <code>VideoMapper\</code> (<code>Mapping.xml</code>, <code>Outputs.xml</code>, geometry, soft edge), <code>cache\</code> (thumbnails), texts, masks, <b>media files</b></td></tr>
+  <tr><td>Other ArKaos documents</td><td><code>Documents\ArKaos</code></td><td>other libraries, VideoMapper projects (<code>.vmp</code>), controller templates</td></tr>
+  <tr><td><b>Preferences</b></td><td><code>%APPDATA%\ArKaos MediaMaster 6\</code></td><td><code>MediaMasterPreferences.prefs</code>: <b>library path</b>, audio device, Art-Net, render settings; other settings files; logs</td></tr>
+  <tr><td>Other settings</td><td><code>%APPDATA%\ArKaos*</code>, <code>%LOCALAPPDATA%\ArKaos*</code></td><td>settings of other ArKaos programs, MediaHub cache</td></tr>
+  <tr><td>Registry</td><td><code>HKEY_CURRENT_USER\Software\ArKaos</code></td><td>VideoMapper and MediaMaster settings, activation data</td></tr>
+</table>
+<p>Type <code>%APPDATA%</code> or <code>%LOCALAPPDATA%</code> in the address bar of File Explorer to open those folders.</p>
+
+<h3>9.2 On the old PC: collect the files</h3>
+<ol>
+  <li><span class="step">Write down the MediaMaster version</span>: it is in the name of the folder under <code>C:\Program Files</code> (for example <code>ArKaos MediaMaster 6.1.1</code>) and on the first lines of <code>%APPDATA%\ArKaos MediaMaster 6\log.txt</code>.</li>
+  <li><span class="step">Find the library in use</span>: the log has a line <code>Media Library path: …</code>.</li>
+  <li><span class="step">Close MediaMaster and VideoMapper.</span></li>
+  <li><span class="step">Copy, onto a disk or into a folder:</span>
+    <ul>
+      <li>the whole <b>library</b> folder, with every subfolder, including <code>cache</code> and the media files;</li>
+      <li><code>Documents\ArKaos</code> (without the library if it is inside, you already have it);</li>
+      <li>the folders <code>%APPDATA%\ArKaos*</code> and <code>%LOCALAPPDATA%\ArKaos*</code>;</li>
+      <li>the registry: open a Command Prompt and run<br><code>reg export HKCU\Software\ArKaos ArKaos.reg</code></li>
+    </ul>
+  </li>
+  <li><span class="step">Look for files outside the library</span> that the show refers to by full path: open <code>VideoMapper\Mapping.xml</code> with Notepad and search for <code>:\</code>. Copy those files too and write down their path.</li>
+  <li><span class="step">Write down the outputs</span>: in VideoMapper, note which screen or projector each output goes to, and the resolution. Also take a screenshot of the patch with the <b>Output</b> of every layer: it is your reference for the check at the end.</li>
+</ol>
+<div class="box"><p><b>Extra copy of the patch.</b> MediaMaster's own show export (<code>.mms</code> file) contains the <code>SimpleModeShow</code> folder, that is the channel patch with the layer outputs. It does not contain the VideoMapper, the preferences or the registry, so it does not replace the steps above, but it is a useful second copy.</p></div>
+
+<h3>9.3 On the new PC: put the files in place</h3>
+<ol>
+  <li><span class="step">Install the same MediaMaster version.</span> Plug in the licence dongle and install its driver. <b>Do not start MediaMaster yet</b> (if the installer starts it, close it at once without opening anything).</li>
+  <li><span class="step">Copy the library to the same path as on the old PC</span> if you can (same drive, same folder names, same Windows user name). The preferences then work as they are.</li>
+  <li><span class="step">Copy <code>Documents\ArKaos</code></span> and the files outside the library, to the same paths.</li>
+  <li><span class="step">Copy the preferences:</span> the <code>%APPDATA%\ArKaos*</code> and <code>%LOCALAPPDATA%\ArKaos*</code> folders into the same places for the new user. If MediaMaster has already run on this PC, rename its existing folders first (e.g. <code>ArKaos MediaMaster 6.old</code>).</li>
+  <li><span class="step">Import the registry</span>: double-click <code>ArKaos.reg</code> (or <code>reg import ArKaos.reg</code>).
+    <ul>
+      <li>On a <b>different</b> PC, first remove from the file the activation values: in the <code>[HKEY_CURRENT_USER\Software\ArKaos\MediaMaster…]</code> sections, the lines whose name is a long code such as <code>"689053FA-0933-4037-…"=</code>. They belong to the old PC.</li>
+      <li>If the Windows user name or the folders are different, replace the old paths in the file (search for <code>C:\\Users\\</code>, written with double backslashes) before importing.</li>
+    </ul>
+  </li>
+</ol>
+
+<div class="box warn">
+<p><b>If the library must be in a different folder.</b> The library path is stored in <code>MediaMasterPreferences.prefs</code>, a binary file that cannot be edited with Notepad. You then have to choose the library from MediaMaster's own preferences after starting it, which means starting MediaMaster before the library is in its preferences: do it only with a copy of the library kept aside, and check the layer outputs immediately (see 9.5). With ArKaosBackup this case is handled automatically.</p>
+<p>Also <code>%APPDATA%\ArKaos MediaMaster 4\…_preferences.xml</code> (<code>LIBRARYROOTFOLDER</code>, older versions) and the VideoMapper source folders in the registry contain paths: adapt them with Notepad / the <code>.reg</code> file.</p>
+</div>
+
+<h3>9.4 Reconnecting the VideoMapper outputs</h3>
+<p>The outputs are linked to the old PC's monitors by an identifier in <code>VideoMapper\Mapping.xml</code>:</p>
+<pre>&lt;OUTPUT ID="3108778157" Name="…" ADAPTER_OUTPUT_ID="\Registry\Machine\System\CurrentControlSet\Control\Class\{4d36e96e-e325-11ce-bfc1-08002be10318}\0041" …&gt;</pre>
+<p>The last part (<code>0041</code>) is the number Windows gave that monitor on the old PC. On the new PC the numbers are different, so the outputs appear disconnected. Two ways to fix it:</p>
+<ol>
+  <li><b>In VideoMapper (recommended):</b> start MediaMaster (after 9.3), open VideoMapper and assign every output to the right screen or projector, using the notes you took in 9.2. Surfaces, geometry and masks are kept.</li>
+  <li><b>In the file (advanced),</b> with MediaMaster closed and a copy of <code>Mapping.xml</code> kept aside:
+    <ul>
+      <li>find the number of each screen of the new PC: <i>Device Manager &rarr; Monitors &rarr; the monitor &rarr; Properties &rarr; Details &rarr; Driver key</i>, which ends with <code>\00NN</code>;</li>
+      <li>in <code>Mapping.xml</code>, replace the old number with the new one in <code>ADAPTER_OUTPUT_ID</code> and in the <code>uid="…"</code> of the <code>&lt;ARRANGEMENT&gt;</code> lines of the same output group that have exactly the same value;</li>
+      <li>two outputs must never get the same number.</li>
+    </ul>
+  </li>
+</ol>
+
+<h3>9.5 First start and check</h3>
+<ol>
+  <li>Start MediaMaster. Check in <code>%APPDATA%\ArKaos MediaMaster 6\log.txt</code> that <code>Media Library path</code> is the copied library.</li>
+  <li>Compare the patch with your screenshot: every layer must have its preview and the same <b>Output</b>. If the outputs are gone, close MediaMaster, put back the original <code>SimpleModeShow</code> folder from your copy and find out what was missing (usually the preferences or the VideoMapper files).</li>
+  <li>If the previews are black, the <code>cache</code> folder of the library was not copied: MediaMaster does not rebuild it.</li>
+  <li>Check VideoMapper, the cues, audio and Art-Net/DMX.</li>
+  <li>Keep the copy of the old files until the show has run at least once.</li>
+</ol>
+
+<h3>9.6 Checklist</h3>
+<table>
+  <tr><th>Done</th><th>Item</th></tr>
+  <tr><td>☐</td><td>Same MediaMaster version installed, dongle and driver working</td></tr>
+  <tr><td>☐</td><td>Library copied entirely (with <code>cache</code> and media), at the same path if possible</td></tr>
+  <tr><td>☐</td><td><code>Documents\ArKaos</code> and files outside the library copied</td></tr>
+  <tr><td>☐</td><td><code>%APPDATA%\ArKaos*</code> and <code>%LOCALAPPDATA%\ArKaos*</code> copied <b>before</b> the first start</td></tr>
+  <tr><td>☐</td><td>Registry imported (without activation values on another PC; paths adapted)</td></tr>
+  <tr><td>☐</td><td>VideoMapper outputs reassigned to the screens of this PC</td></tr>
+  <tr><td>☐</td><td>Log shows the right library; layer outputs and previews as on the old PC</td></tr>
+  <tr><td>☐</td><td>Copy of the old files kept until the show has run</td></tr>
+</table>
+
+<!-- ===================================================================== -->
+<h2 id="cli">10. Command line</h2>
+<p>For automation. Without arguments the program opens the window.</p>
+<pre>ArKaosBackup.exe /backup  &lt;file.zip&gt; [/library &lt;dir&gt;] [/media] [/program] [/oldversions] [/noverify] [/force]
+ArKaosBackup.exe /restore [&lt;file&gt;] [/library &lt;dir&gt;] [/safetydir &lt;dir&gt;] [/licence] [/nomirror] [/force]
+                 [/outputs auto | ID=n,ID=none,ID=keep,...]
+ArKaosBackup.exe /copymedia [&lt;file&gt;] [/library &lt;dir&gt;] /from &lt;dir&gt;
+ArKaosBackup.exe /inspect [&lt;file&gt;]
+ArKaosBackup.exe /videomapper [&lt;file&gt;]
+ArKaosBackup.exe /launch [&lt;folder&gt;] [/mediamaster &lt;version|exe&gt;] [/outputs ...] [/wait]
+ArKaosBackup.exe /switchback [&lt;folder&gt;]</pre>
+<ul>
+  <li>Every command accepts <code>/log &lt;file&gt;</code>. Exit code: 0 ok, 1 error, 2 completed with warnings.</li>
+  <li><code>/videomapper</code> lists the output IDs of a backup and the screens of this PC, for <code>/outputs</code>.</li>
+  <li><code>/sandbox &lt;dir&gt; /user &lt;name&gt;</code> simulates a user inside a folder: a safe way to try a restore without touching real data.</li>
+</ul>
+
+</main>
+</body>
+</html>
