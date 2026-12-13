@@ -49,6 +49,11 @@ Next to MediaMaster 6 there may be the data of an older version, for example Med
 * `build.ps1` inlines its images (`src="../docs/*.png"`) and embeds it in the exe as the resource `ArKaosBackup.Guide.html`.
 * With **Put this program inside the zip**, the backup writes it into the zip as `ArKaosBackup Guide.html`, next to the exe. It opens in any browser and prints well.
 * To change it, edit the HTML and rebuild.
+* [`guide/ArKaosBackup_Guide.md`](guide/ArKaosBackup_Guide.md) is the same guide in Markdown, to read in the repository. It is not built into the exe: when you change the HTML, change it too.
+
+## Analysis of 27/11/2026
+
+The report on why the show lost its channel outputs after moving to the other PC (in Italian), with a timeline that marks what is certain and what is probable: [`analisi-27-11-2026-migrazione-altro-PC.md`](analisi-27-11-2026-migrazione-altro-PC.md), also as [HTML](analisi-27-11-2026-migrazione-altro-PC.html).
 
 ## Launching a show from the extracted zip (*Launch show* tab)
 
